@@ -177,6 +177,9 @@ sub do_svg {
     my $over    = (($flags{'side-choice'} || "") eq 'backwards') ? $num>=$prev : $num%2; #
     my $top     = ($over) ? $y-$radius : $y+$radius;
     my $mid     = $start+$radius;
+
+    ($start, $end) = ($end, $start) if !$over;
+
     # Draw an arc
     my $path = (($flags{'arc-style'} || "") eq 'streamlined') ?
       "M $start,$y C $start $y, $mid $top, $end $y" :       # old style
@@ -189,13 +192,23 @@ sub do_svg {
     my $color     = ($prev>$num) ?  $first_color : $second_color;
     $color        = _gradient_color($first_color, $second_color, $radius/$y) if (($flags{'color-mode'} || "") eq 'gradient');
 
-    $svg->path(
+    my $p = $svg->path(
         id      => "arc_$count",
         d       => $path,
         stroke  => $color,
         fill    => 'none',
-        'stroke-width' => ($flags{'stroke-width'} || 3),
+        'stroke-width'      => ($flags{'stroke-width'} || 3),
+        'stroke-dasharray'  => '100%',
+        'stroke-dashoffset' => '100%',
     );
+    $p->tag('animate',
+      attributeName => 'stroke-dashoffset',
+      from  => '100%',
+      to    => '0%',
+      begin => ($count*($flags{'animation-spacing'} || 1)).'s',
+      dur   => ($flags{'animation-duration'} || '0.5').'s',
+      fill  => 'freeze',
+    ) if $flags{'animate'};
     $count++;
   }
   # Print out the SVG
@@ -420,6 +433,22 @@ How to draw the arcs.
 Default is C<semicircle> which draws, err, a semi-circle.
 
 You can also choose C<streamlined> which draws a sleeker, lower profile arc. This was the default in C<v1.0>.
+
+=item animate
+
+Animate the arcs being drawn.
+
+=item animation-spacing
+
+How long it should take in seconds between each arc being drawn.
+
+Default is C<1>.
+
+=item animation-duration
+
+How long it takes in seconds for each arc to get drawn. If this is longer than animation-spacing then things will look weird.
+
+Default is C<0.5>.
 
 =back
 
