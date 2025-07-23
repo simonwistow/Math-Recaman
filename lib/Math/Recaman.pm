@@ -8,6 +8,7 @@ use Exporter qw/import/;
 
 our $VERSION = '1.6';
 our $USING_INTSPAN;
+our $USING_BIGINT;
 our @EXPORT_OK=qw(recaman recaman_a008336);
 
 BEGIN {
@@ -16,6 +17,13 @@ BEGIN {
     unless ($@) {
         Set::IntSpan->import();
         $USING_INTSPAN = 1;
+    }
+
+    eval {  require Math::BigInt };
+    $USING_BIGINT=0;
+    unless ($@) {
+        Math::BigInt->import();
+        $USING_BIGINT = 1;
     }
 }
 
@@ -156,6 +164,11 @@ sub recaman_a008336 {
     my $num     = 0;
     my $pointer = 0;
     my $max     = 0;
+    if ($USING_BIGINT) {
+      $num     = Math::BigInt->new(0);
+      $pointer = Math::BigInt->new(0);
+      $max     = Math::BigInt->new(0);
+    }
     while ($num<$target) {
         if ($num < 2) {
             $pointer = 1;
@@ -181,6 +194,16 @@ This should make it more efficient for very long sequences.
 You can check to see if the module is using L<Set::IntSpan> by checking the variable C<$Math::Recaman::USING_INTSPAN>.
 
 You can disable using the module even if it's installed by setting the variable C<$Math::Recaman::USING_INTSPAN> to C<0> before calling the C<recaman> function.
+
+=head1 Using Math::BigInt
+
+If the module L<Math::BigInt> is installed then that will be used for keeping track of the alternative a008336 sequence.
+
+This should make it more efficient for very long sequences.
+
+You can check to see if the module is using L<Math::BigInt> by checking the variable C<$Math::Recaman::USING_BIGINT>.
+
+You can disable using the module even if it's installed by setting the variable C<$Math::Recaman::USING_BIGINT> to C<0> before calling the C<recaman_a008336> function.
 
 =cut
 

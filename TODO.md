@@ -10,7 +10,7 @@
 - [x] Gradient CSS for SVG
 - [x] Output midi file
 - [x] Support for alternative Recaman's sequence A008336
-- [ ] Use Math::BigInt for A008336 if available
+- [x] Use Math::BigInt for A008336 if available
 - [x] Release to CPAN
 - [ ] More SVG options (background color etc etc)
 - [x] Animate SVG so the sequence grows over time?

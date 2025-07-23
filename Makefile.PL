@@ -32,6 +32,7 @@ my %WriteMakefileArgs = (
                     'SVG' => '2.60',
                     'MIDI::Simple' => '0.80',
                     'IO::String' => '1.03',
+                    'Math::BigInt' => '1.0',
                 },
             },
         },
