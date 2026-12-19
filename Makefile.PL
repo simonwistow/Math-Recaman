@@ -18,14 +18,22 @@ my %WriteMakefileArgs = (
         'File::Temp' => '0',
     },
     PREREQ_PM => {
-        #'ABC'              => '1.6',
-        #'Foo::Bar::Module' => '5.0401',
     },
     EXE_FILES => [
         'bin/recaman',
     ],
     META_MERGE => {
         'meta-spec' => { version => 2 },
+        resources   => {
+            repository => {
+                type => 'git',
+                url  => 'https://github.com/simonwistow/Math-Recaman.git',
+                web  => 'https://github.com/simonwistow/Math-Recaman',
+            },
+            bugtracker => {
+                web => 'https://github.com/simonwistow/Math-Recaman/issues',
+            },
+        },
         prereqs     => {
             runtime   => {
                 suggests => {

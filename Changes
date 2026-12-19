@@ -1,10 +1,10 @@
 Revision history for Math-Recaman
 
-1.7    2024
+1.7    Unreleased
         Make it so you can pass flags in one by one.
         Minor docs improvements.
         Add a CONTRIBUTING.md file.
-        Add comments to SVG and MIDI files with a note on the options used to gennerate the file.
+        Add comments to SVG and MIDI files with a note on the options used to generate the file.
         Fix the tests on Perl 5.26 and later, which no longer have . in @INC.
         Share the tests' helper code in t/lib and remove the unused boilerplate test.
         Fix which side of the number line SVG arcs are drawn on. The new
@@ -27,6 +27,9 @@ Revision history for Math-Recaman
         Colors can also be given as #rgb or rgb(r,g,b), including for gradients.
         "recaman 0" prints no numbers rather than the first 71.
         The SVG and MIDI comments list the flags in a consistent order.
+        Use Math::BigInt for the A008336 sequence if it is installed.
+        Fix typos and out of date links in the docs, report bugs on GitHub.
+        Set the version to 1.7 everywhere.
 
 1.6    2024-07-12
         Fix a bug if you don't pass any flags in.

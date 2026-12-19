@@ -6,7 +6,7 @@ use warnings;
 
 use Exporter qw/import/;
 
-our $VERSION = '1.6';
+our $VERSION = '1.7';
 our $USING_INTSPAN;
 our $USING_BIGINT;
 our @EXPORT_OK=qw(recaman recaman_a008336);
@@ -60,7 +60,7 @@ Math::Recaman - Calculate numbers in Recamán's sequence
 
 Recamán's sequence is a well known sequence defined by a recurrence relation.
 
-It is named after its inventor, Colombian mathematician Bernado Recamán Santos by Neil Sloane,
+It is named after its inventor, Colombian mathematician Bernardo Recamán Santos by Neil Sloane,
 creator of the On-Line Encyclopedia of Integer Sequences (OEIS). The OEIS entry for this sequence is A005132.
 
 The sequence is defined as
@@ -69,7 +69,7 @@ The sequence is defined as
   aₙ = aₙ₋₁ - n  if aₙ₋₁ - n > 0 and is not already in the sequence
   aₙ = aₙ₋₁ + n  otherwise
 
-It is known to produce quite aethetically pleasing outputs if plotted as an image or as music.
+It is known to produce quite aesthetically pleasing outputs if plotted as an image or as music.
 
 See more:
 
@@ -223,15 +223,8 @@ Simon Wistow, C<< <simon at thegestalt.org> >>
 
 =head1 BUGS
 
-Please report any bugs or feature requests to C<bug-math-recaman at rt.cpan.org>, or through
-the web interface at L<https://rt.cpan.org/NoAuth/ReportBug.html?Queue=Math-Recaman>.  I will be notified, and then you'll
-automatically be notified of progress on your bug as I make changes.
-
-You can also open issues on GitHub at L<https://github.com/simonwistow/Math-Recaman>.
-
-=head1 VERSION
-
-Version 0.01
+Please report any bugs or feature requests as issues on GitHub at
+L<https://github.com/simonwistow/Math-Recaman/issues>.
 
 =cut
 
@@ -245,19 +238,11 @@ You can also look for information at:
 
 =over 4
 
-=item * RT: CPAN's request tracker (report bugs here)
-
-L<https://rt.cpan.org/NoAuth/Bugs.html?Dist=Math-Recaman>
-
-=item * CPAN Ratings
-
-L<https://cpanratings.perl.org/d/Math-Recaman>
-
-=item * Search CPAN
+=item * MetaCPAN
 
 L<https://metacpan.org/release/Math-Recaman>
 
-=item * GitHub
+=item * GitHub (source code and issues)
 
 L<https://github.com/simonwistow/Math-Recaman>
 

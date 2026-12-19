@@ -39,6 +39,6 @@ inc/
 .lwpcookies
 pod2htm*.tmp
 
-# Testing
-*.svg
-*.midi
+# Files generated while trying things out (examples/ is kept)
+/*.svg
+/*.midi
