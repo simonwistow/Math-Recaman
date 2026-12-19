@@ -1,0 +1,65 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - '*'
+
+jobs:
+  release:
+    name: Release to GitHub and CPAN
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Perl
+        uses: shogo82148/actions-setup-perl@v1
+        with:
+          perl-version: '5.44'
+
+      - name: Install dependencies
+        run: |
+          cpanm --notest --installdeps .
+          cpanm --notest Set::IntSpan Math::BigInt SVG MIDI::Simple
+          cpanm --notest CPAN::Uploader
+
+      - name: Test
+        run: perl Makefile.PL && make test
+
+      - name: Build distribution
+        run: make dist
+
+      - name: Find distribution tarball
+        id: dist
+        run: echo "filename=$(ls *.tar.gz)" >> "$GITHUB_OUTPUT"
+
+      - name: Extract release notes from Changes
+        id: notes
+        run: |
+          {
+            echo 'body<<EOF'
+            perl -ne 'last if /^\d/ && $seen++; print' Changes
+            echo 'EOF'
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          files: ${{ steps.dist.outputs.filename }}
+          body: ${{ steps.notes.outputs.body }}
+
+      - name: Upload to CPAN
+        env:
+          PAUSE_USER: ${{ secrets.PAUSE_USER }}
+          PAUSE_PASSWORD: ${{ secrets.PAUSE_PASSWORD }}
+          DIST: ${{ steps.dist.outputs.filename }}
+        # Write the credentials to ~/.pause with shell builtins (umask, printf) so
+        # the password never appears in any process's command line arguments.
+        run: |
+          umask 077
+          printf 'user %s\npassword %s\n' "$PAUSE_USER" "$PAUSE_PASSWORD" > ~/.pause
+          cpan-upload "$DIST"
+          rm -f ~/.pause

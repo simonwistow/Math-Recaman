@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Perl ${{ matrix.perl }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Full version range on Linux
+          - { os: ubuntu-latest, perl: '5.10' }
+          - { os: ubuntu-latest, perl: '5.14' }
+          - { os: ubuntu-latest, perl: '5.18' }
+          - { os: ubuntu-latest, perl: '5.22' }
+          - { os: ubuntu-latest, perl: '5.26' }
+          - { os: ubuntu-latest, perl: '5.30' }
+          - { os: ubuntu-latest, perl: '5.34' }
+          - { os: ubuntu-latest, perl: '5.38' }
+          - { os: ubuntu-latest, perl: '5.42' }
+          - { os: ubuntu-latest, perl: '5.44' }
+          # Smoke test on macOS and Windows with latest Perl
+          - { os: macos-latest,   perl: '5.44' }
+          - { os: windows-latest, perl: '5.44' }
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Perl ${{ matrix.perl }}
+        uses: shogo82148/actions-setup-perl@v1
+        with:
+          perl-version: ${{ matrix.perl }}
+
+      - name: Install dependencies
+        run: cpanm --notest --installdeps .
+
+      - name: Install optional modules so their code paths get tested
+        run: cpanm --notest Set::IntSpan Math::BigInt SVG MIDI::Simple
+
+      - name: Build and test
+        run: perl Makefile.PL && make test
+
+  release-tests:
+    name: Author and release tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Perl
+        uses: shogo82148/actions-setup-perl@v1
+        with:
+          perl-version: '5.44'
+
+      - name: Install dependencies
+        run: |
+          cpanm --notest --installdeps .
+          cpanm --notest Set::IntSpan Math::BigInt SVG MIDI::Simple
+          cpanm --notest Test::Pod Test::Pod::Coverage Pod::Coverage Test::CheckManifest
+
+      - name: Build and test with RELEASE_TESTING
+        env:
+          RELEASE_TESTING: 1
+        run: perl Makefile.PL && make test
