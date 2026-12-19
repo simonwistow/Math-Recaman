@@ -32,12 +32,17 @@ sub run_recaman {
   return (_slurp($out_file), _slurp($err_file), $exit);
 }
 
+# Read a file as bytes, but with Windows line endings (which recaman's text output
+# has on Windows) turned back into "\n" so tests can compare text the same everywhere.
+# Binary output like MIDI files may change, so only check that by pattern, such as /\AMThd/.
 sub _slurp {
   my $file = shift;
   open(my $fh, '<', $file) or die "Can't read $file: $!";
   binmode($fh);
   local $/;
-  return scalar <$fh>;
+  my $data = <$fh>;
+  $data =~ s/\r\n/\n/g;
+  return $data;
 }
 
 1;

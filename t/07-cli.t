@@ -30,6 +30,16 @@ is($lines[0], $lines[1], "which match");
 ($out) = run_recaman('-a', 5);
 is($out, "1, 1, 2, 6, 24\n", "alternative sequence");
 
+# On Windows recaman's text output has "\r\n" line endings. PERLIO=crlf gives the same
+# anywhere, so these tests check that comparing output works there too.
+{
+  local $ENV{PERLIO} = 'crlf';
+  ($out, $err) = run_recaman('-m', 'nl', 3);
+  is($out, "0\n1\n3\n", "output with Windows line endings compares the same");
+  (undef, $err) = run_recaman('-m', 'pdf', 3);
+  is($err, "Unknown mode 'pdf'\n", "and so do errors");
+}
+
 for my $case (
   [ ['abc'],                     qr/The number of terms must be a whole number, not 'abc'/ ],
   [ ['-m', 'pdf', 5],            qr/Unknown mode 'pdf'/ ],
