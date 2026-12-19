@@ -32,6 +32,8 @@ Revision history for Math-Recaman
         Set the version to 1.7 everywhere.
         Add GitHub Actions CI and release workflows.
         Require Perl 5.10 or later, the oldest version that is tested.
+        Regenerate the examples with the fixed arcs, and add examples of
+        alternating arcs, a gradient and an animation.
 
 1.6    2024-07-12
         Fix a bug if you don't pass any flags in.

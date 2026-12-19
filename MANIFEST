@@ -1,6 +1,9 @@
 bin/recaman
 Changes
 CONTRIBUTING.md
+examples/recaman-100-alternate.svg
+examples/recaman-100-animated.svg
+examples/recaman-100-gradient.svg
 examples/recaman-100.svg
 examples/recaman-1000.midi
 examples/recaman-1000.svg

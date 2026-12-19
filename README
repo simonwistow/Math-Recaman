@@ -22,6 +22,7 @@ out and for drawing it as an SVG image (optionally animated) or playing it as a 
   recaman --mode midi --output recaman.midi 1000
 
 See "recaman --man" for all the options.
+There are some example pictures, an animation and a MIDI file in the examples directory.
 
 Drawing SVGs needs the SVG module from CPAN and playing MIDI needs MIDI::Simple. Set::IntSpan and
 Math::BigInt are used to speed things up if they are installed.
