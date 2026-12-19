@@ -5,6 +5,8 @@ examples/recaman-100.svg
 examples/recaman-1000.midi
 examples/recaman-1000.svg
 lib/Math/Recaman.pm
+lib/Math/Recaman/MIDI.pm
+lib/Math/Recaman/SVG.pm
 Makefile.PL
 MANIFEST			This list of files
 MANIFEST.SKIP
@@ -15,6 +17,11 @@ t/01-sequence.t
 t/02-wantarray.t
 t/03-sequence-a008336-bigint.t
 t/03-sequence-a008336.t
+t/04-svg.t
+t/05-svg-module.t
+t/06-midi.t
+t/07-cli.t
+t/lib/RunRecaman.pm
 t/lib/SequenceChecks.pm
 t/manifest.t
 t/pod-coverage.t

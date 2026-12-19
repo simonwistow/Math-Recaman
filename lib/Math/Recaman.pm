@@ -104,12 +104,21 @@ If you do not pass an anonymous subroutine and if you call this subroutine expec
 
 =cut
 
-sub recaman {
-  my @seen;
+# Work out the target and callback the sequence functions were called with.
+# Returns nothing if there's no target. Otherwise returns the target, the callback and
+# an array ref which, if no callback was given and we're in list context, collects the values.
+sub _setup {
+  my $want_array = shift;
+  my $target     = shift || return;
+  my $callback   = shift;
   my @values;
+  $callback ||= $want_array ? sub { push @values, shift } : sub { print $_[0]."\n" };
+  return ($target, $callback, \@values);
+}
 
-  my $target   = shift || return;
-  my $callback = shift || (wantarray ? sub { push @values, shift } : sub { print $_[0]."\n" });
+sub recaman {
+  my ($target, $callback, $values) = _setup(wantarray, @_) or return;
+  my @seen;
 
   my $increment = sub { $seen[$_[0]]++ };
   my $present   = sub { $seen[$_[0]]   };
@@ -125,14 +134,14 @@ sub recaman {
   my $max     = 0;
   while ($num<=$target) {
     $increment->($pointer);
-    $callback->($pointer, $num, $max) if defined $callback;
+    $callback->($pointer, $num, $max);
     my $next = $pointer - $num;
     $next = $pointer+$num if $next<0 || $present->($next);
     $pointer = $next;
     $num++;
     $max = $pointer if $pointer>$max;
   }
-  return @values;
+  return @$values;
 }
 
 =head2 recaman_a008336 <target> [callback]
@@ -154,11 +163,7 @@ If you do not pass an anonymous subroutine and if you call this subroutine expec
 
 =cut
 sub recaman_a008336 {
-    my @values;
-
-    my $target   = shift || return 0;
-    my $callback = shift || (wantarray ? sub { push @values, shift } : sub { print $_[0]."\n" });
-
+    my ($target, $callback, $values) = _setup(wantarray, @_) or return 0;
     return 0 if $target<1;
 
     my $num     = 0;
@@ -177,13 +182,18 @@ sub recaman_a008336 {
         } else {
             $pointer = $pointer*$num;
         }
-        # print "$num) $pointer\n";
         $callback->($pointer, $num, $max);
         $num++;
         $max = $pointer if $pointer>$max;
     }
-    return @values;
+    return @$values;
 }
+
+=head1 DRAWING AND PLAYING THE SEQUENCE
+
+The L<recaman> command line tool can print the sequence, draw it as an SVG image (animated or not)
+or play it as a MIDI file. The drawing and playing are done by L<Math::Recaman::SVG> and
+L<Math::Recaman::MIDI>, which you can also use directly.
 
 =head1 Using Set::IntSpan
 

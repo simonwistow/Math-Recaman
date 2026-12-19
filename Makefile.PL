@@ -15,6 +15,7 @@ my %WriteMakefileArgs = (
     },
     TEST_REQUIRES => {
         'Test::More' => '0.88', # done_testing
+        'File::Temp' => '0',
     },
     PREREQ_PM => {
         #'ABC'              => '1.6',
@@ -31,7 +32,6 @@ my %WriteMakefileArgs = (
                     'Set::IntSpan' => '1.0',
                     'SVG' => '2.60',
                     'MIDI::Simple' => '0.80',
-                    'IO::String' => '1.03',
                     'Math::BigInt' => '1.0',
                 },
             },

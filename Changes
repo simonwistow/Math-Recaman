@@ -7,6 +7,26 @@ Revision history for Math-Recaman
         Add comments to SVG and MIDI files with a note on the options used to gennerate the file.
         Fix the tests on Perl 5.26 and later, which no longer have . in @INC.
         Share the tests' helper code in t/lib and remove the unused boilerplate test.
+        Fix which side of the number line SVG arcs are drawn on. The new
+        default side-choice, over-under, puts arcs going up above the line
+        and arcs going down below it; alternate puts every other arc above.
+        The old names backwards and mod still work.
+        Color arcs by whether they go up or down from the previous number.
+        Draw each SVG arc from the number it starts at to the one it ends at.
+        Add an animation=animated flag for SVGs which draws each arc in turn,
+        with configurable duration (default 500ms) and pause flags.
+        Move drawing and playing the sequence into Math::Recaman::SVG and
+        Math::Recaman::MIDI so they can be used and tested directly.
+        MIDI files no longer need IO::String.
+        Unknown or invalid flags, and flags for modes which take none, are now
+        errors (the unreleased animate flag is replaced by animation=animated).
+        Fix SVGs of the A008336 sequence having no width or height, and getting
+        broken colors with color-mode=gradient, when Math::BigInt is installed.
+        Refuse to draw SVGs wider than the new max-width flag (default
+        1,000,000 pixels) rather than trying to draw millions of dots.
+        Colors can also be given as #rgb or rgb(r,g,b), including for gradients.
+        "recaman 0" prints no numbers rather than the first 71.
+        The SVG and MIDI comments list the flags in a consistent order.
 
 1.6    2024-07-12
         Fix a bug if you don't pass any flags in.
