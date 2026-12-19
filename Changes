@@ -1,6 +1,6 @@
 Revision history for Math-Recaman
 
-1.7    Unreleased
+1.7    2026-12-19
         - Make it so you can pass flags in one by one.
         - Minor docs improvements.
         - Add a CONTRIBUTING.md file.

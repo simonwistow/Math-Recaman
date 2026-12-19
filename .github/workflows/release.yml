@@ -15,6 +15,20 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # Stops the release unless the tag matches the version in every module and
+      # the newest Changes entry has that version and a date. Its notes become the
+      # GitHub release body.
+      - name: Check the version and get the release notes
+        id: notes
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          {
+            echo 'body<<EOF'
+            perl .github/release-notes.pl "$TAG"
+            echo 'EOF'
+          } >> "$GITHUB_OUTPUT"
+
       - name: Set up Perl
         uses: shogo82148/actions-setup-perl@v1
         with:
@@ -35,15 +49,6 @@ jobs:
       - name: Find distribution tarball
         id: dist
         run: echo "filename=$(ls *.tar.gz)" >> "$GITHUB_OUTPUT"
-
-      - name: Extract release notes from Changes
-        id: notes
-        run: |
-          {
-            echo 'body<<EOF'
-            perl -ne 'last if /^\d/ && $seen++; print' Changes
-            echo 'EOF'
-          } >> "$GITHUB_OUTPUT"
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3
