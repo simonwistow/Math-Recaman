@@ -1,6 +1,6 @@
 package Math::Recaman::MIDI;
 
-use 5.008; # in-memory filehandles
+use 5.010;
 use strict;
 use warnings;
 

@@ -28,6 +28,8 @@ Math::BigInt are used to speed things up if they are installed.
 
 INSTALLATION
 
+Needs Perl 5.10 or later.
+
 To install this module, run the following commands:
 
 	perl Makefile.PL

@@ -1,5 +1,6 @@
 #!perl
 
+use 5.010;
 use warnings;
 use strict;
 use Math::Recaman qw(recaman recaman_a008336);
