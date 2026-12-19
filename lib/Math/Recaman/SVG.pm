@@ -6,12 +6,15 @@ use warnings;
 
 use Carp qw(croak);
 
+use constant PI => 4*atan2(1, 1);
+
 our $VERSION = '1.7';
 
 our %COLORS = map { split ' ' } <DATA>; # standard SVG named colors from the DATA section
 close DATA;
 
 our %DEFAULTS = (
+  'layout'       => 'line',
   'animation'    => 'static',
   'stride'       => 15,
   'first-color'  => 'black',
@@ -21,6 +24,7 @@ our %DEFAULTS = (
   'side-choice'  => 'over-under',
   'arc-style'    => 'semicircle',
   'max-width'    => 1_000_000,
+  'max-dots'     => 100_000,
   'duration'     => 500,
   'pause'        => 0,
 );
@@ -40,13 +44,14 @@ Math::Recaman::SVG - draw a number sequence as arcs over a number line in SVG
     my $svg = Math::Recaman::SVG->render(
         sequence => \&recaman,
         target   => 60,
-        flags    => { animation => 'animated', 'side-choice' => 'alternate', duration => '250ms' },
+        flags    => { layout => 'spiral', animation => 'animated', duration => '250ms' },
     );
 
 =head1 DESCRIPTION
 
 Draws each step of a sequence as an arc from the number it starts at to the number it ends at,
-over a number line, in the style of the well known pictures of Recamán's sequence.
+over a number line, in the style of the well known pictures of Recamán's sequence, or around
+a number spiral.
 
 Needs the L<SVG> module from CPAN.
 
@@ -74,10 +79,15 @@ Optional text to put in a comment at the top of the SVG.
 =item flags
 
 A hash reference of drawing options, as documented under C<FLAGS> in L<recaman>:
-C<animation>, C<stride>, C<first-color>, C<second-color>, C<color-mode>,
-C<stroke-width>, C<side-choice>, C<arc-style> and C<max-width>, plus
+C<layout>, C<animation>, C<stride>, C<first-color>, C<second-color>, C<color-mode>,
+C<stroke-width>, C<side-choice>, C<arc-style>, C<max-width> and C<max-dots>, plus
 C<duration> and C<pause> when C<animation> is C<animated>.
 An unknown flag, or one with an invalid value, is an error.
+
+C<layout> is C<line> (the default) to put the numbers along a number line, or C<spiral> to put
+them around a L<Sacks spiral|https://en.wikipedia.org/wiki/Ulam_spiral#Variants>, where each
+number I<n> is a distance proportional to the square root of I<n> from the centre, so that each
+turn holds the numbers from one perfect square to the next.
 
 C<animation> is C<static> (the default), or C<animated> to have each arc draw itself in turn,
 from its origin to its destination.
@@ -100,6 +110,7 @@ sub render {
     croak "Unknown flag '$flag'" unless exists $DEFAULTS{$flag};
   }
   my %flags    = (%DEFAULTS, %given);
+  my $spiral   = _choice('layout',    $flags{layout},    qw(line spiral))      eq 'spiral';
   my $animated = _choice('animation', $flags{animation}, qw(static animated)) eq 'animated';
   for my $flag (sort keys %given) {
     croak "The '$flag' flag only applies with animation=animated" if $ANIMATION_ONLY{$flag} && !$animated;
@@ -108,6 +119,7 @@ sub render {
   my $stride       = _positive('stride',       $flags{stride});
   my $stroke_width = _positive('stroke-width', $flags{'stroke-width'});
   my $max_width    = _positive('max-width',    $flags{'max-width'});
+  my $max_dots     = _positive('max-dots',     $flags{'max-dots'});
   my $side_choice  = _side_choice($flags{'side-choice'});
   my $streamlined  = _choice('arc-style',  $flags{'arc-style'},  qw(semicircle streamlined)) eq 'streamlined';
   my $gradient     = _choice('color-mode', $flags{'color-mode'}, qw(alternate gradient))    eq 'gradient';
@@ -123,66 +135,120 @@ sub render {
   for my $arc (@$arcs) {
     $max_num = $arc->{to} if $arc->{to} > $max_num;
   }
+  croak "The SVG would have ".($max_num+1)." dots, more than the max-dots of $max_dots: "
+       ."draw fewer numbers or raise max-dots"
+    if $max_num+1 > $max_dots;
 
-  # Create Canvas
+  # Where each number goes: along a line, or on a Sacks spiral around (0, 0)
+  # where n is sqrt(n) turns out, so that the perfect squares line up to the right of the centre.
+  my $position = $spiral
+    ? sub { my $turns = sqrt($_[0]); my $angle = 2*PI*$turns; ($stride*$turns*cos($angle), -$stride*$turns*sin($angle)) }
+    : sub { (($_[0]+1)*$stride, 0) };
+
+  # Each arc is a semicircle (or a curve within one) across the gap between its ends
   my $max_radius = 0;
   for my $arc (@$arcs) {
-    $arc->{radius} = abs($arc->{to}-$arc->{from})*$stride/2;
+    @{$arc}{qw(x1 y1)} = $position->($arc->{from});
+    @{$arc}{qw(x2 y2)} = $position->($arc->{to});
+    $arc->{radius} = sqrt(($arc->{x2}-$arc->{x1})**2 + ($arc->{y2}-$arc->{y1})**2)/2;
     $max_radius    = $arc->{radius} if $arc->{radius} > $max_radius;
   }
-  my $width  = ($max_num+2)*$stride;
-  my $height = ($max_radius+$stride)*2;
+
+  # Create Canvas, working out the offset from our coordinates to the SVG's
+  my ($width, $height, $x0, $y0);
+  if ($spiral) {
+    # The dots are all within the outermost turn, and each arc within its radius of its middle
+    my $outer = $stride*sqrt($max_num);
+    my ($min_x, $min_y, $max_x, $max_y) = (-$outer, -$outer, $outer, $outer);
+    for my $arc (@$arcs) {
+      my ($mid_x, $mid_y, $r) = (($arc->{x1}+$arc->{x2})/2, ($arc->{y1}+$arc->{y2})/2, $arc->{radius});
+      $min_x = $mid_x-$r if $mid_x-$r < $min_x;
+      $max_x = $mid_x+$r if $mid_x+$r > $max_x;
+      $min_y = $mid_y-$r if $mid_y-$r < $min_y;
+      $max_y = $mid_y+$r if $mid_y+$r > $max_y;
+    }
+    ($width, $height) = (_num($max_x-$min_x+2*$stride), _num($max_y-$min_y+2*$stride));
+    ($x0, $y0)        = ($stride-$min_x, $stride-$min_y);
+  } else {
+    ($width, $height) = (($max_num+2)*$stride, ($max_radius+$stride)*2);
+    ($x0, $y0)        = (0, $height/2);
+  }
   croak "The SVG would be $width pixels wide, more than the max-width of $max_width: "
        ."draw fewer numbers, use a smaller stride or raise max-width"
     if $width > $max_width;
+  croak "The SVG would be $height pixels high, more than the max-width of $max_width: "
+       ."draw fewer numbers, use a smaller stride or raise max-width"
+    if $height > $max_width;
 
-  my $y   = $height/2;
   my $svg = SVG->new(width => $width, height => $height);
   $svg->comment($opts{comment}) if defined $opts{comment};
 
-  # Draw main line
-  $svg->line(
-      id => 'mainline',
-      x1 => $stride,
-      y1 => $y,
-      x2 => $width-$stride,
-      y2 => $y,
-      stroke => 'black',
-      fill   => 'none',
-      'stroke-width' => 2,
-  );
+  # Draw the number line or spiral
+  if ($spiral) {
+    # Enough points for the spiral to look smooth: one every 10 degrees
+    my $turns  = sqrt($max_num);
+    my $points = int($turns*36)+1;
+    my @points = map {
+      my $t = $turns*$_/$points;
+      _num($x0+$stride*$t*cos(2*PI*$t)).','._num($y0-$stride*$t*sin(2*PI*$t));
+    } 0..$points;
+    $svg->path(
+        id => 'mainline',
+        d  => 'M '.join(' L ', @points),
+        stroke => '#cccccc',
+        fill   => 'none',
+        'stroke-width' => 1,
+    );
+  } else {
+    $svg->line(
+        id => 'mainline',
+        x1 => $stride,
+        y1 => $y0,
+        x2 => $width-$stride,
+        y2 => $y0,
+        stroke => 'black',
+        fill   => 'none',
+        'stroke-width' => 2,
+    );
+  }
 
   # Draw a dot for every number up to the largest one we reached
-  $svg->circle(
-      id => "circle_$_",
-      cx => ($_+1)*$stride,
-      cy => $y,
-      r  => 2
-  ) for (0..$max_num);
+  for my $n (0..$max_num) {
+    my ($x, $y) = $position->($n);
+    $svg->circle(
+        id => "circle_$n",
+        cx => _num($x+$x0),
+        cy => _num($y+$y0),
+        r  => 2
+    );
+  }
 
   # Draw the arcs, each one starting at the previous number and ending at the next
   my $count = 0;
   foreach my $arc (@$arcs) {
-    my $from    = ($arc->{from}+1)*$stride;
-    my $to      = ($arc->{to}+1)*$stride;
-    my $radius  = $arc->{radius};
-    my $up      = $arc->{to} > $arc->{from};
-    my $over    = ($side_choice eq 'alternate') ? ($count % 2 == 0) : $up;
+    my ($x1, $y1) = ($arc->{x1}+$x0, $arc->{y1}+$y0);
+    my ($x2, $y2) = ($arc->{x2}+$x0, $arc->{y2}+$y0);
+    my $radius    = $arc->{radius};
+    my $up        = $arc->{to} > $arc->{from};
+    my $over      = ($side_choice eq 'alternate') ? ($count % 2 == 0) : $up;
 
+    # In SVG's y-down coordinates a sweep flag of 1 goes clockwise, which on the number line
+    # is over the top when heading right and underneath when heading left.
+    my $sweep = ($over xor !$up) ? 1 : 0;
     my $path;
     if ($streamlined) {
-      my $top = ($over) ? $y-$radius : $y+$radius;
-      my $mid = ($from+$to)/2;
-      $path   = "M $from,$y C $from,$y $mid,$top $to,$y";
+      # A curve out to the middle of where the semicircle would be: half the gap
+      # between the ends away from their midpoint, at right angles to it.
+      my $side = ($sweep) ? 1 : -1;
+      my $top_x = ($x1+$x2)/2 + $side*($y2-$y1)/2;
+      my $top_y = ($y1+$y2)/2 - $side*($x2-$x1)/2;
+      $path = sprintf("M %s,%s C %s,%s %s,%s %s,%s", map { _num($_) } $x1, $y1, $x1, $y1, $top_x, $top_y, $x2, $y2);
     } else {
-      # In SVG's y-down coordinates a sweep flag of 1 goes clockwise,
-      # which is over the top when heading right and underneath when heading left.
-      my $sweep = ($over xor !$up) ? 1 : 0;
-      $path     = "M $from,$y A $radius,$radius 0 0 $sweep $to,$y";
+      $path = sprintf("M %s,%s A %s,%s 0 0 %d %s,%s", (map { _num($_) } $x1, $y1, $radius, $radius), $sweep, map { _num($_) } $x2, $y2);
     }
 
     my $color = ($up) ? $second_color : $first_color;
-    $color    = _gradient_color($first_color, $second_color, $radius/$y) if $gradient;
+    $color    = _gradient_color($first_color, $second_color, $radius/($max_radius+$stride)) if $gradient;
 
     my %style = (
         stroke         => $color,
@@ -227,6 +293,13 @@ sub arcs {
     $prev = $num;
   });
   return \@arcs;
+}
+
+# Format a coordinate for the SVG: at most 2 decimal places, and no trailing zeros
+sub _num {
+  my $num = sprintf('%.2f', shift);
+  $num =~ s/\.?0+$//;
+  return ($num eq '-0') ? 0 : $num;
 }
 
 sub _choice {

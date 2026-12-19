@@ -4,6 +4,10 @@ CONTRIBUTING.md
 examples/recaman-100-alternate.svg
 examples/recaman-100-animated.svg
 examples/recaman-100-gradient.svg
+examples/recaman-100-spiral-alternate.svg
+examples/recaman-100-spiral-animated.svg
+examples/recaman-100-spiral-gradient.svg
+examples/recaman-100-spiral.svg
 examples/recaman-100.svg
 examples/recaman-1000.midi
 examples/recaman-1000.svg
@@ -24,6 +28,7 @@ t/04-svg.t
 t/05-svg-module.t
 t/06-midi.t
 t/07-cli.t
+t/08-spiral.t
 t/lib/RunRecaman.pm
 t/lib/SequenceChecks.pm
 t/manifest.t

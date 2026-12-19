@@ -14,11 +14,13 @@ The sequence is defined as
 It is known to produce quite aesthetically pleasing outputs if plotted as an image or as music.
 
 This module includes functions for generating the sequence and a command line tool, recaman, for printing it
-out and for drawing it as an SVG image (optionally animated) or playing it as a MIDI file.
+out and for drawing it as an SVG image, along a number line or around a number spiral and optionally
+animated, or playing it as a MIDI file.
 
   recaman 20
   recaman --mode svg --output recaman.svg 60
   recaman --mode svg --flags "animation=animated side-choice=alternate" --output recaman.svg 60
+  recaman --mode svg --flags layout=spiral --output spiral.svg 100
   recaman --mode midi --output recaman.midi 1000
 
 See "recaman --man" for all the options.

@@ -34,6 +34,9 @@ Revision history for Math-Recaman
         Require Perl 5.10 or later, the oldest version that is tested.
         Regenerate the examples with the fixed arcs, and add examples of
         alternating arcs, a gradient and an animation.
+        Add a layout=spiral flag for SVGs which puts the numbers around a
+        Sacks spiral instead of along a number line, and a max-dots flag
+        to stop that drawing enormous images. Add spiral examples.
 
 1.6    2024-07-12
         Fix a bug if you don't pass any flags in.

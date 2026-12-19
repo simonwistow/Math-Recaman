@@ -79,8 +79,10 @@ is($width,  (62+2)*15,       "width fits the largest number");
 is($height, (142.5+15)*2,    "height fits the largest arc");
 dies_like(sub { render(flags => { 'max-width' => 100 }) }, qr/would be 960 pixels wide, more than the max-width of 100/,
   "images wider than max-width are refused");
-dies_like(sub { Math::Recaman::SVG->render(sequence => \&recaman_a008336, target => 20) }, qr/pixels wide, more than the max-width/,
+dies_like(sub { Math::Recaman::SVG->render(sequence => \&recaman_a008336, target => 20) }, qr/would have 3695121 dots, more than the max-dots of 100000/,
   "so the A008336 sequence can't make enormous images by default");
+dies_like(sub { render(flags => { 'max-dots' => 10 }) }, qr/would have 63 dots, more than the max-dots of 10/,
+  "images with more dots than max-dots are refused");
 
 # The A008336 sequence, which uses Math::BigInt when it's installed
 SKIP: {

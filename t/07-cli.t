@@ -44,8 +44,12 @@ for my $case (
 
 SKIP: {
   eval { require SVG };
-  skip "SVG not installed", 9 if $@;
+  skip "SVG not installed", 12 if $@;
 
+  ($out, $err, $exit) = run_recaman('-m', 'svg', '-f', 'layout=spiral animation=animated', 10);
+  is($exit, 0, "spiral layout works from the command line");
+  like($out, qr/<path\b[^>]*d="M [^"]* L [^"]*"[^>]*id="mainline"/, "and draws the spiral");
+  like($out, qr/<animate\b/, "and can be animated");
   ($out, $err, $exit) = run_recaman('-m', 'svg', '-f', 'animate=1', 5);
   isnt($exit, 0, "unknown SVG flags fail");
   is($err, "Unknown flag 'animate'\n", "with just the message, no line numbers");
@@ -66,7 +70,7 @@ SKIP: {
 
   ($out, $err, $exit) = run_recaman('-a', '-m', 'svg', 20);
   isnt($exit, 0, "a huge A008336 SVG is refused rather than drawing millions of dots");
-  like($err, qr/more than the max-width/, "and says why");
+  like($err, qr/more than the max-dots/, "and says why");
 }
 
 SKIP: {
